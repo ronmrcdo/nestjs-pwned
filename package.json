@@ -1,0 +1,43 @@
+{
+  "name": "nestjs-pwned",
+  "version": "0.1.0",
+  "description": "NestJS / class-validator decorator that rejects breached passwords using Have I Been Pwned. No API key, no runtime dependencies.",
+  "keywords": [
+    "nestjs",
+    "class-validator",
+    "hibp",
+    "haveibeenpwned",
+    "pwned-passwords",
+    "password",
+    "validation"
+  ],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/ronmrcdo/nestjs-pwned.git" },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18.16"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "class-validator": ">=0.13.2"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.7.6",
+    "@types/node": "^26.6.12",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
