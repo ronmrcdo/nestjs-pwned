@@ -148,6 +148,13 @@ describe('lookup failures', () => {
     expect(logged).not.toContain(SUFFIX);
   });
 
+  it('reads the body of a failed response so its connection is released', async () => {
+    const response = new Response('error page', { status: 503 });
+    fetchMock.mockResolvedValue(response);
+    await expectRejectedByOnError();
+    expect(response.bodyUsed).toBe(true);
+  });
+
   it('times out when the body stalls', async () => {
     const server = createServer((_req, res) => void res.write(`${OTHER}:1\r\n`));
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));

@@ -50,8 +50,9 @@ async function isBreached(password: string, timeoutMs: number): Promise<boolean>
     headers: { 'Add-Padding': 'true', 'User-Agent': 'nestjs-pwned' },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (response.status !== 200) throw new Error(`HIBP responded with status ${response.status}`);
+  // Read the body before checking the status: an unread body keeps the connection open.
   const body = await response.text();
+  if (response.status !== 200) throw new Error(`HIBP responded with status ${response.status}`);
   // A proxy's HTML page must not be read as "not breached".
   if (!/^[0-9A-F]{35}:\d+/.test(body)) throw new Error('HIBP returned an unexpected response');
   // Padding rows have a count of 0, so only a non-zero count is a match.
