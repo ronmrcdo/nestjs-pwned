@@ -77,11 +77,22 @@ To share options between DTOs, wrap the decorator:
 export const StrictPassword = () => IsNotPwned({ timeoutMs: 1000, onError: () => false });
 ```
 
+With `each: true`, every array item sends its own request. `@ArrayMaxSize()` alone doesn't prevent this, because class-validator still runs the other rules after one fails. To stop oversized arrays before any request, put `@ArrayMaxSize()` **below** `@IsNotPwned()` and enable `stopAtFirstError`:
+
+```ts
+@IsNotPwned({}, { each: true })
+@ArrayMaxSize(5)
+passwords: string[];
+
+// main.ts
+app.useGlobalPipes(new ValidationPipe({ stopAtFirstError: true }));
+```
+
 Values that aren't strings are rejected without a lookup. Add `@IsOptional()` if the field can be left out.
 
 ## When Have I Been Pwned is unavailable
 
-By default the password is **accepted** if the lookup fails, so an outage doesn't block signups. Use `onError` to log it:
+By default the password is **accepted** if the lookup fails, so an outage doesn't block signups. Nothing is logged, so if a firewall or required proxy blocks `api.pwnedpasswords.com`, the check stays off without any sign. In production, use `onError` to log failures:
 
 ```ts
 const logger = new Logger('IsNotPwned');
