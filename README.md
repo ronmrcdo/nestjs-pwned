@@ -40,7 +40,19 @@ A breached password gets Nest's standard validation response:
 ```
 
 > [!WARNING]
-> class-validator's `validateSync()` silently skips asynchronous rules, including this one, so breached passwords would be accepted. Use `validate()` instead. Nest's `ValidationPipe` is not affected.
+> **Don't use `validateSync()` with this decorator.** The check needs a network request, and class-validator skips asynchronous rules in `validateSync()` without any error, so a breached password would pass. Use `await validate(dto)` instead. If you use Nest's `ValidationPipe`, you're already covered.
+
+### Changing the status code
+
+The `400` comes from Nest's `ValidationPipe`, not this package. To use another status, such as `422`, set it on the pipe:
+
+```ts
+app.useGlobalPipes(
+  new ValidationPipe({ errorHttpStatusCode: HttpStatus.UNPROCESSABLE_ENTITY }),
+);
+```
+
+This applies to every validation error the pipe handles, not only breached passwords. To control the response body too, use the pipe's `exceptionFactory` option.
 
 ## Options
 
